@@ -2,7 +2,7 @@ class ProcessPaymentWebhookJob < ApplicationJob
   queue_as :default
 
   def perform(mp_payment_id)
-    sdk = Mercadopago::SDK.new(Rails.application.credentials.dig(:mercadopago, :access_token))
+    sdk = MercadoPago::SDK.new(Rails.application.credentials.dig(:mercadopago, :access_token))
     result = sdk.payment.get(mp_payment_id)
     return unless result[:status] == 200
 

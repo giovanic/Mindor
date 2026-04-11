@@ -1,4 +1,6 @@
 class TranscribeRecordingJob < ApplicationJob
+  include ActionView::RecordIdentifier
+
   queue_as :default
 
   def perform(session_recording_id)
@@ -10,7 +12,7 @@ class TranscribeRecordingJob < ApplicationJob
     client = OpenAI::Client.new(access_token: Rails.application.credentials.dig(:openai, :api_key))
 
     transcript_text = recording.media_file.open do |file|
-      response = client.audio.transcribe(
+      response = client.transcribe(
         parameters: {
           model: "whisper-1",
           file: file,

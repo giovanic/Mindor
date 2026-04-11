@@ -14,7 +14,7 @@ class PaymentsController < ApplicationController
     )
     authorize @payment
 
-    sdk = Mercadopago::SDK.new(Rails.application.credentials.dig(:mercadopago, :access_token))
+    sdk = MercadoPago::SDK.new(Rails.application.credentials.dig(:mercadopago, :access_token))
 
     preference_data = {
       items: [

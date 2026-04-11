@@ -49,44 +49,76 @@
     </div>
   <% end %>
 
-  <!-- Upload recording -->
-  <div class="px-5 py-4">
+  <!-- Gravações -->
+  <div class="px-5 py-4" data-controller="recorder">
     <h4 class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">Gravações</h4>
-    <% if record.session_recordings.any? %>
-      <div class="space-y-2 mb-4">
-        <% record.session_recordings.each do |rec| %>
-          <%= turbo_frame_tag dom_id(rec) do %>
-            <div class="flex items-center justify-between bg-gray-50 rounded-lg px-3 py-2">
-              <div class="flex items-center gap-2 text-sm">
-                <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
-                </svg>
-                <span class="text-gray-600">Gravação <%= rec.id %></span>
-              </div>
-              <div class="flex items-center gap-3">
-                <span class="text-xs px-2 py-0.5 rounded-full <%= recording_status_badge(rec.processing_status) %>">
-                  <%= t("recording.statuses.#{rec.processing_status}") %>
-                </span>
-                <%= button_to "✕",
-                      appointment_consultation_record_session_recording_path(record.appointment_id, record, rec),
-                      method: :delete,
-                      data: { turbo_confirm: "Remover gravação?" },
-                      class: "text-xs text-red-400 hover:text-red-600" %>
-              </div>
-            </div>
-          <% end %>
-        <% end %>
+
+    <!-- Lista — alvo dos broadcasts Turbo Stream dos jobs -->
+    <div id="<%= dom_id(record, :recordings) %>" class="space-y-2 mb-4">
+      <% record.session_recordings.each do |rec| %>
+        <%= render "session_recordings/recording", recording: rec %>
+      <% end %>
+    </div>
+
+    <!-- Form: recorder in-browser + upload manual -->
+    <%= form_with url: appointment_consultation_record_session_recordings_path(record.appointment_id, record),
+          multipart: true,
+          data: { recorder_target: "form" } do |f| %>
+
+      <div class="flex items-center gap-3 mb-3">
+        <button type="button"
+                data-recorder-target="recordButton"
+                data-action="click->recorder#record"
+                class="inline-flex items-center gap-2 bg-red-500 hover:bg-red-600 text-white text-xs font-medium px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap">
+          <svg class="w-2.5 h-2.5 shrink-0" fill="currentColor" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="8"/>
+          </svg>
+          Gravar sessão
+        </button>
+
+        <button type="button"
+                data-recorder-target="stopButton"
+                data-action="click->recorder#stop"
+                style="display:none"
+                class="inline-flex items-center gap-2 bg-gray-700 hover:bg-gray-800 text-white text-xs font-medium px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap">
+          <svg width="10" height="10" fill="currentColor" viewBox="0 0 24 24">
+            <rect x="4" y="4" width="16" height="16" rx="2"/>
+          </svg>
+          Parar gravação
+        </button>
+
+        <span data-recorder-target="timer"
+              style="display:none"
+              class="text-sm font-mono font-semibold text-red-600 tabular-nums">00:00</span>
+
+        <span data-recorder-target="status"
+              class="text-xs text-gray-400 italic"></span>
+      </div>
+
+      <!-- Campo oculto para o recorder injetar o áudio gravado -->
+      <%= f.file_field :media_file, name: "session_recording[media_file]",
+            accept: "audio/*,video/*",
+            data: { recorder_target: "fileInput" },
+            class: "hidden" %>
+
+      <!-- Upload manual (alternativa) -->
+      <div data-controller="collapsible">
+        <button type="button"
+                data-action="click->collapsible#toggle"
+                class="flex items-center gap-1 text-xs text-gray-400 hover:text-gray-600 mt-1">
+          <svg width="12" height="12" style="flex-shrink:0" data-collapsible-target="icon"
+               fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+          </svg>
+          Ou envie um arquivo já gravado
+        </button>
+        <div class="hidden mt-2" data-collapsible-target="content">
+          <%= f.file_field :media_file_manual, name: "session_recording[media_file]",
+                accept: "audio/*,video/*",
+                onchange: "this.form.requestSubmit()",
+                class: "text-xs text-gray-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-medium file:bg-indigo-50 file:text-indigo-600 hover:file:bg-indigo-100" %>
+        </div>
       </div>
     <% end %>
-
-    <!-- Upload form -->
-    <%= form_with url: appointment_consultation_record_session_recordings_path(record.appointment_id, record),
-          multipart: true, class: "flex items-center gap-3" do |f| %>
-      <%= f.file_field :session_recording_media_file, name: "session_recording[media_file]",
-            accept: "audio/*,video/*",
-            class: "flex-1 text-xs text-gray-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-medium file:bg-indigo-50 file:text-indigo-600 hover:file:bg-indigo-100" %>
-      <%= f.submit "Enviar", class: "text-xs bg-indigo-600 text-white px-3 py-1.5 rounded-lg hover:bg-indigo-700 cursor-pointer" %>
-    <% end %>
-    <p class="text-xs text-gray-400 mt-1">Envie gravações de áudio ou vídeo para transcrição automática via IA.</p>
   </div>
 </div>

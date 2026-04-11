@@ -1,0 +1,3 @@
+<%= turbo_stream.prepend dom_id(@consultation_record, :recordings),
+      partial: "session_recordings/recording",
+      locals: { recording: @recording } %>

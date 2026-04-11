@@ -1,4 +1,4 @@
-<%= form_with model: [appointment, record], html: { class: "space-y-5" } do |f| %>
+<%= form_with model: record, url: appointment_consultation_record_path(appointment), html: { class: "space-y-5" } do |f| %>
   <%= render "shared/form_errors", record: record %>
 
   <div>

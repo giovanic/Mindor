@@ -1,4 +1,6 @@
 class GenerateSummaryJob < ApplicationJob
+  include ActionView::RecordIdentifier
+
   queue_as :default
 
   SYSTEM_PROMPT = <<~PROMPT.freeze

@@ -4,7 +4,8 @@ class SessionRecordingsController < ApplicationController
 
   def create
     @recording = @consultation_record.session_recordings.build
-    @recording.media_file.attach(params[:session_recording][:media_file])
+    file = params.dig(:session_recording, :media_file)
+    @recording.media_file.attach(file) if file.present?
     authorize @recording, policy_class: SessionRecordingPolicy
 
     if @recording.save
@@ -21,7 +22,10 @@ class SessionRecordingsController < ApplicationController
     @recording = @consultation_record.session_recordings.find(params[:id])
     authorize @recording, policy_class: SessionRecordingPolicy
     @recording.destroy
-    redirect_to appointment_path(@appointment), notice: "Gravação removida."
+    respond_to do |format|
+      format.turbo_stream
+      format.html { redirect_to appointment_path(@appointment), notice: "Gravação removida." }
+    end
   end
 
   private

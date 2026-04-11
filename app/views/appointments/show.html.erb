@@ -1,4 +1,5 @@
 <% content_for :page_title, "Consulta — #{@appointment.patient.name}" %>
+<%= turbo_stream_from "appointment_#{@appointment.id}" %>
 
 <div class="max-w-4xl mx-auto">
   <div class="flex items-center justify-between mb-6">
