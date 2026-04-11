@@ -1,0 +1,9 @@
+<div id="consultation_record_summary">
+  <% if record.summary.present? %>
+    <div class="prose prose-sm max-w-none text-gray-700">
+      <%= simple_format(record.summary) %>
+    </div>
+  <% else %>
+    <p class="text-sm text-gray-400 italic">Resumo ainda não gerado.</p>
+  <% end %>
+</div>

@@ -1,0 +1,98 @@
+<% content_for :page_title, "Agenda" %>
+
+<div class="flex items-center justify-between mb-6">
+  <h2 class="text-xl font-bold text-gray-900">Agenda</h2>
+  <%= link_to new_appointment_path,
+        class: "inline-flex items-center gap-2 bg-indigo-600 text-white text-sm font-medium px-4 py-2 rounded-lg hover:bg-indigo-700 transition-colors" do %>
+    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+    </svg>
+    Nova consulta
+  <% end %>
+</div>
+
+<!-- Filters -->
+<div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 mb-5">
+  <%= search_form_for @q, url: appointments_path, html: { class: "flex flex-wrap gap-3 items-end" } do |f| %>
+    <div>
+      <%= f.label :scheduled_at_gteq, "De", class: "block text-xs text-gray-500 mb-1" %>
+      <%= f.date_field :scheduled_at_gteq, class: "rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" %>
+    </div>
+    <div>
+      <%= f.label :scheduled_at_lteq, "Até", class: "block text-xs text-gray-500 mb-1" %>
+      <%= f.date_field :scheduled_at_lteq, class: "rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" %>
+    </div>
+    <div>
+      <%= f.label :status_eq, "Status", class: "block text-xs text-gray-500 mb-1" %>
+      <%= f.select :status_eq,
+            Appointment.statuses.keys.map { |s| [t("appointment.statuses.#{s}"), s] },
+            { include_blank: "Todos" },
+            class: "rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" %>
+    </div>
+    <%= f.submit "Filtrar", class: "bg-indigo-600 text-white text-sm px-4 py-2 rounded-lg hover:bg-indigo-700 transition-colors cursor-pointer" %>
+    <%= link_to "Limpar", appointments_path, class: "text-sm text-gray-500 hover:text-gray-800" if params[:q].present? %>
+  <% end %>
+</div>
+
+<!-- Table -->
+<div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+  <% if @appointments.any? %>
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="border-b border-gray-100 text-left">
+          <th class="px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Data/hora</th>
+          <th class="px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Paciente</th>
+          <th class="px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Tipo</th>
+          <th class="px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Duração</th>
+          <th class="px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Status</th>
+          <th class="px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Pagamento</th>
+          <th class="px-5 py-3"></th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-50" id="appointments">
+        <% @appointments.each do |appt| %>
+          <%= turbo_frame_tag dom_id(appt) do %>
+            <tr class="hover:bg-gray-50 transition-colors">
+              <td class="px-5 py-4">
+                <p class="font-medium"><%= appt.scheduled_at.strftime("%d/%m/%Y") %></p>
+                <p class="text-xs text-gray-500"><%= appt.scheduled_at.strftime("%H:%M") %></p>
+              </td>
+              <td class="px-5 py-4">
+                <%= link_to appt.patient.name, patient_path(appt.patient),
+                      class: "text-indigo-600 hover:underline font-medium" %>
+              </td>
+              <td class="px-5 py-4 text-gray-600"><%= t("appointment.types.#{appt.consultation_type}") %></td>
+              <td class="px-5 py-4 text-gray-600"><%= appt.duration_minutes %> min</td>
+              <td class="px-5 py-4">
+                <span class="<%= appointment_status_badge(appt.status) %> text-xs px-2.5 py-0.5 rounded-full font-medium">
+                  <%= t("appointment.statuses.#{appt.status}") %>
+                </span>
+              </td>
+              <td class="px-5 py-4">
+                <% if appt.payment %>
+                  <span class="<%= payment_status_badge(appt.payment.status) %> text-xs px-2.5 py-0.5 rounded-full">
+                    <%= t("payment.statuses.#{appt.payment.status}") %>
+                  </span>
+                <% else %>
+                  <span class="text-gray-400 text-xs">—</span>
+                <% end %>
+              </td>
+              <td class="px-5 py-4 text-right">
+                <%= link_to "Ver", appointment_path(appt),
+                      class: "text-xs text-indigo-600 hover:underline font-medium" %>
+              </td>
+            </tr>
+          <% end %>
+        <% end %>
+      </tbody>
+    </table>
+    <div class="px-5 py-4 border-t border-gray-100">
+      <%== @pagy.series_nav %>
+    </div>
+  <% else %>
+    <div class="py-16 text-center text-gray-400">
+      <p class="text-lg mb-2">Nenhuma consulta encontrada</p>
+      <%= link_to "Agendar consulta", new_appointment_path, class: "text-indigo-600 hover:underline text-sm" %>
+    </div>
+  <% end %>
+</div>

@@ -1,0 +1,46 @@
+<%= form_with model: appointment, html: { class: "space-y-5" } do |f| %>
+  <%= render "shared/form_errors", record: appointment %>
+
+  <div>
+    <%= f.label :patient_id, "Paciente *", class: "block text-sm font-medium text-gray-700 mb-1" %>
+    <%= f.select :patient_id,
+          patients.map { |p| [p.name, p.id] },
+          { include_blank: "Selecione um paciente…" },
+          { required: true, class: "w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" } %>
+  </div>
+
+  <div class="grid grid-cols-2 gap-4">
+    <div class="col-span-2">
+      <%= f.label :scheduled_at, "Data e hora *", class: "block text-sm font-medium text-gray-700 mb-1" %>
+      <%= f.datetime_local_field :scheduled_at, required: true,
+            class: "w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" %>
+    </div>
+
+    <div>
+      <%= f.label :duration_minutes, "Duração (minutos)", class: "block text-sm font-medium text-gray-700 mb-1" %>
+      <%= f.number_field :duration_minutes, min: 15, step: 15,
+            class: "w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" %>
+    </div>
+
+    <div>
+      <%= f.label :consultation_type, "Modalidade", class: "block text-sm font-medium text-gray-700 mb-1" %>
+      <%= f.select :consultation_type,
+            Appointment.consultation_types.keys.map { |t| [t("appointment.types.#{t}"), t] },
+            {},
+            class: "w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" %>
+    </div>
+  </div>
+
+  <div>
+    <%= f.label :notes_preview, "Observações rápidas", class: "block text-sm font-medium text-gray-700 mb-1" %>
+    <%= f.text_area :notes_preview, rows: 3, placeholder: "Motivo da consulta ou observações iniciais…",
+          class: "w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none" %>
+  </div>
+
+  <div class="flex justify-end gap-3 pt-2">
+    <%= link_to "Cancelar", appointments_path,
+          class: "text-sm text-gray-500 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50" %>
+    <%= f.submit appointment.persisted? ? "Salvar alterações" : "Agendar consulta",
+          class: "text-sm bg-indigo-600 text-white px-5 py-2 rounded-lg hover:bg-indigo-700 transition-colors cursor-pointer" %>
+  </div>
+<% end %>

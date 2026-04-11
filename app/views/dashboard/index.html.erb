@@ -1,0 +1,88 @@
+<% content_for :page_title, "Dashboard" %>
+
+<!-- Stats cards -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+  <%= render "dashboard/stat_card",
+       title: "Pacientes",
+       value: @total_patients,
+       icon: "users",
+       color: "indigo",
+       link: patients_path %>
+
+  <%= render "dashboard/stat_card",
+       title: "Consultas este mês",
+       value: @total_this_month,
+       icon: "calendar",
+       color: "emerald",
+       link: appointments_path %>
+
+  <%= render "dashboard/stat_card",
+       title: "Consultas hoje",
+       value: @todays_appointments.count,
+       icon: "clock",
+       color: "amber",
+       link: appointments_path %>
+
+  <%= render "dashboard/stat_card",
+       title: "Pagamentos pendentes",
+       value: @pending_payments,
+       icon: "currency-dollar",
+       color: "red",
+       link: appointments_path %>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+  <!-- Today's appointments -->
+  <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+    <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+      <h2 class="font-semibold text-gray-800">Consultas de hoje</h2>
+      <%= link_to "Ver todas", appointments_path, class: "text-sm text-indigo-600 hover:underline" %>
+    </div>
+    <div class="divide-y divide-gray-50">
+      <% if @todays_appointments.any? %>
+        <% @todays_appointments.each do |appt| %>
+          <%= link_to appointment_path(appt), class: "flex items-center gap-4 px-6 py-4 hover:bg-gray-50 transition-colors" do %>
+            <div class="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center flex-shrink-0">
+              <span class="text-indigo-700 font-semibold text-sm"><%= appt.patient.name.first.upcase %></span>
+            </div>
+            <div class="flex-1 min-w-0">
+              <p class="text-sm font-medium text-gray-900"><%= appt.patient.name %></p>
+              <p class="text-xs text-gray-500"><%= appt.scheduled_at.strftime("%H:%M") %> — <%= appt.duration_minutes %> min</p>
+            </div>
+            <span class="<%= appointment_status_badge(appt.status) %> text-xs px-2.5 py-0.5 rounded-full font-medium">
+              <%= t("appointment.statuses.#{appt.status}") %>
+            </span>
+          <% end %>
+        <% end %>
+      <% else %>
+        <div class="px-6 py-10 text-center text-gray-400 text-sm">Nenhuma consulta agendada para hoje</div>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Upcoming appointments -->
+  <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+    <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+      <h2 class="font-semibold text-gray-800">Próximas consultas</h2>
+      <%= link_to "+ Nova consulta", new_appointment_path, class: "text-sm text-indigo-600 hover:underline" %>
+    </div>
+    <div class="divide-y divide-gray-50">
+      <% if @upcoming_appointments.any? %>
+        <% @upcoming_appointments.each do |appt| %>
+          <%= link_to appointment_path(appt), class: "flex items-center gap-4 px-6 py-4 hover:bg-gray-50 transition-colors" do %>
+            <div class="text-center flex-shrink-0 w-12">
+              <p class="text-sm font-bold text-indigo-700"><%= appt.scheduled_at.strftime("%d") %></p>
+              <p class="text-xs text-gray-400 uppercase"><%= appt.scheduled_at.strftime("%b") %></p>
+            </div>
+            <div class="flex-1 min-w-0">
+              <p class="text-sm font-medium text-gray-900"><%= appt.patient.name %></p>
+              <p class="text-xs text-gray-500"><%= appt.scheduled_at.strftime("%H:%M") %> — <%= t("appointment.types.#{appt.consultation_type}") %></p>
+            </div>
+          <% end %>
+        <% end %>
+      <% else %>
+        <div class="px-6 py-10 text-center text-gray-400 text-sm">Nenhuma consulta futura agendada</div>
+      <% end %>
+    </div>
+  </div>
+</div>

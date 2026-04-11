@@ -1,0 +1,34 @@
+pt:
+  appointment:
+    statuses:
+      scheduled: "Agendada"
+      confirmed: "Confirmada"
+      completed: "Concluída"
+      cancelled: "Cancelada"
+      no_show: "Não compareceu"
+    types:
+      in_person: "Presencial"
+      online: "Online"
+  payment:
+    statuses:
+      pending: "Pendente"
+      approved: "Aprovado"
+      in_process: "Em processamento"
+      rejected: "Recusado"
+      refunded: "Estornado"
+      cancelled: "Cancelado"
+  recording:
+    statuses:
+      pending: "Aguardando"
+      transcribing: "Transcrevendo..."
+      summarizing: "Gerando resumo..."
+      completed: "Concluído"
+      failed: "Erro"
+  errors:
+    messages:
+      conflict: "conflita com outra consulta agendada"
+      before_start_time: "deve ser após o horário de início"
+  activerecord:
+    errors:
+      messages:
+        record_invalid: "Falha na validação: %{errors}"

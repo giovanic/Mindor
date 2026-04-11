@@ -1,0 +1,22 @@
+<% content_for :page_title, "Novo paciente" %>
+
+<div class="max-w-2xl mx-auto">
+  <div class="flex items-center gap-3 mb-6">
+    <%= link_to patients_path, class: "text-gray-400 hover:text-gray-600" do %>
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+      </svg>
+    <% end %>
+    <h2 class="text-xl font-bold text-gray-900">Novo paciente</h2>
+  </div>
+
+  <!-- LGPD consent notice -->
+  <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-6 text-sm text-blue-700">
+    <p class="font-semibold mb-1">Consentimento LGPD</p>
+    <p>Ao cadastrar este paciente, você confirma que obteve o consentimento dele para armazenar e tratar seus dados de saúde conforme a Lei Geral de Proteção de Dados (LGPD). O IP e o horário do cadastro serão registrados automaticamente.</p>
+  </div>
+
+  <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+    <%= render "form", patient: @patient %>
+  </div>
+</div>

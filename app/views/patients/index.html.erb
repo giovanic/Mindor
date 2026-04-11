@@ -1,0 +1,90 @@
+<% content_for :page_title, "Pacientes" %>
+
+<div class="flex items-center justify-between mb-6">
+  <div>
+    <h2 class="text-xl font-bold text-gray-900">Pacientes</h2>
+    <p class="text-sm text-gray-500 mt-0.5"><%= @pagy.count %> paciente(s) cadastrado(s)</p>
+  </div>
+  <%= link_to new_patient_path,
+        class: "inline-flex items-center gap-2 bg-indigo-600 text-white text-sm font-medium px-4 py-2 rounded-lg hover:bg-indigo-700 transition-colors" do %>
+    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+    </svg>
+    Novo paciente
+  <% end %>
+</div>
+
+<!-- Search -->
+<%= search_form_for @q, url: patients_path, html: { class: "mb-5" } do |f| %>
+  <div class="flex gap-2">
+    <%= f.search_field :name_cont,
+          placeholder: "Buscar por nome…",
+          class: "flex-1 rounded-lg border border-gray-300 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" %>
+    <%= f.submit "Buscar",
+          class: "bg-white border border-gray-300 text-gray-700 text-sm px-4 py-2 rounded-lg hover:bg-gray-50 transition-colors" %>
+    <%= link_to "Limpar", patients_path, class: "text-sm text-gray-500 px-3 py-2 hover:text-gray-800" if params[:q].present? %>
+  </div>
+<% end %>
+
+<!-- Table -->
+<div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+  <% if @patients.any? %>
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="border-b border-gray-100 text-left">
+          <th class="px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Paciente</th>
+          <th class="px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Idade</th>
+          <th class="px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Contato</th>
+          <th class="px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Última consulta</th>
+          <th class="px-5 py-3"></th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-50">
+        <% @patients.each do |patient| %>
+          <tr class="hover:bg-gray-50 transition-colors">
+            <td class="px-5 py-4">
+              <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center flex-shrink-0">
+                  <span class="text-indigo-700 font-semibold text-xs"><%= patient.name.first.upcase %></span>
+                </div>
+                <div>
+                  <%= link_to patient.name, patient_path(patient), class: "font-medium text-gray-900 hover:text-indigo-600" %>
+                  <p class="text-xs text-gray-400"><%= patient.blood_type %></p>
+                </div>
+              </div>
+            </td>
+            <td class="px-5 py-4 text-gray-600"><%= patient.age ? "#{patient.age} anos" : "—" %></td>
+            <td class="px-5 py-4 text-gray-600"><%= patient.phone.presence || patient.email.presence || "—" %></td>
+            <td class="px-5 py-4 text-gray-600">
+              <% if (last = patient.last_appointment) %>
+                <%= last.scheduled_at.strftime("%d/%m/%Y") %>
+              <% else %>
+                <span class="text-gray-400">Nenhuma</span>
+              <% end %>
+            </td>
+            <td class="px-5 py-4 text-right">
+              <div class="flex items-center justify-end gap-2">
+                <%= link_to "Ver", patient_path(patient),
+                      class: "text-xs text-indigo-600 hover:underline font-medium" %>
+                <%= link_to "Editar", edit_patient_path(patient),
+                      class: "text-xs text-gray-500 hover:underline" %>
+                <%= button_to "Remover", patient_path(patient),
+                      method: :delete,
+                      data: { turbo_confirm: "Tem certeza? Esta ação é irreversível." },
+                      class: "text-xs text-red-400 hover:text-red-600" %>
+              </div>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+    <div class="px-5 py-4 border-t border-gray-100">
+      <%== @pagy.series_nav %>
+    </div>
+  <% else %>
+    <div class="py-16 text-center text-gray-400">
+      <p class="text-lg mb-2">Nenhum paciente encontrado</p>
+      <%= link_to "Cadastrar primeiro paciente", new_patient_path, class: "text-indigo-600 hover:underline text-sm" %>
+    </div>
+  <% end %>
+</div>

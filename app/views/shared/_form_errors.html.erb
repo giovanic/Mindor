@@ -1,0 +1,10 @@
+<% if record.errors.any? %>
+  <div class="bg-red-50 border border-red-200 rounded-xl p-4 mb-5">
+    <p class="text-sm font-semibold text-red-700 mb-2"><%= pluralize(record.errors.count, "erro") %> encontrado(s):</p>
+    <ul class="text-sm text-red-600 space-y-1 list-disc list-inside">
+      <% record.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>
