@@ -67,24 +67,13 @@
 
       <div class="flex items-center gap-3 mb-3">
         <button type="button"
-                data-recorder-target="recordButton"
-                data-action="click->recorder#record"
-                class="inline-flex items-center gap-2 bg-red-500 hover:bg-red-600 text-white text-xs font-medium px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap">
-          <svg class="w-2.5 h-2.5 shrink-0" fill="currentColor" viewBox="0 0 24 24">
+                data-recorder-target="toggleButton"
+                data-action="click->recorder#toggle"
+                style="background:#ef4444;color:#fff;display:inline-flex;align-items:center;gap:8px;font-size:0.75rem;font-weight:500;padding:6px 12px;border-radius:8px;border:none;cursor:pointer;white-space:nowrap">
+          <svg style="width:10px;height:10px;flex-shrink:0" fill="currentColor" viewBox="0 0 24 24">
             <circle cx="12" cy="12" r="8"/>
           </svg>
           Gravar sessão
-        </button>
-
-        <button type="button"
-                data-recorder-target="stopButton"
-                data-action="click->recorder#stop"
-                style="display:none"
-                class="inline-flex items-center gap-2 bg-gray-700 hover:bg-gray-800 text-white text-xs font-medium px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap">
-          <svg width="10" height="10" fill="currentColor" viewBox="0 0 24 24">
-            <rect x="4" y="4" width="16" height="16" rx="2"/>
-          </svg>
-          Parar gravação
         </button>
 
         <span data-recorder-target="timer"

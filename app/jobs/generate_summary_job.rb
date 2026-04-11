@@ -21,11 +21,14 @@ class GenerateSummaryJob < ApplicationJob
     consultation_record = recording.consultation_record
     return if consultation_record.transcript.blank?
 
-    client = OpenAI::Client.new(access_token: Rails.application.credentials.dig(:openai, :api_key))
+    client = OpenAI::Client.new(
+      access_token: Rails.application.credentials.dig(:groq, :api_key),
+      uri_base: "https://api.groq.com/openai/v1/"
+    )
 
     response = client.chat(
       parameters: {
-        model: "gpt-4o",
+        model: "llama-3.3-70b-versatile",
         messages: [
           { role: "system", content: SYSTEM_PROMPT },
           { role: "user", content: "Transcrição da sessão:\n\n#{consultation_record.transcript}" }

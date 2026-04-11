@@ -9,12 +9,15 @@ class TranscribeRecordingJob < ApplicationJob
 
     recording.update!(processing_status: :transcribing)
 
-    client = OpenAI::Client.new(access_token: Rails.application.credentials.dig(:openai, :api_key))
+    client = OpenAI::Client.new(
+      access_token: Rails.application.credentials.dig(:groq, :api_key),
+      uri_base: "https://api.groq.com/openai/v1/"
+    )
 
     transcript_text = recording.media_file.open do |file|
       response = client.transcribe(
         parameters: {
-          model: "whisper-1",
+          model: "whisper-large-v3-turbo",
           file: file,
           language: "pt",
           response_format: "text"

@@ -24,7 +24,6 @@
 
     <%= button_to appointment_consultation_record_session_recording_path(
                     recording.consultation_record.appointment_id,
-                    recording.consultation_record_id,
                     recording),
           method: :delete,
           data: { turbo_confirm: "Remover esta gravação?" },
