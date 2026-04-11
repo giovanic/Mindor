@@ -1,4 +1,4 @@
-<img width="2547" height="1184" alt="image" src="https://github.com/user-attachments/assets/c38da402-3ab9-4735-9ca3-6e742ff326ea" /># README
+# README
 
 This README would normally document whatever steps are necessary to get the
 application up and running.
@@ -29,4 +29,5 @@ Things you may want to cover:
 
 <img width="2549" height="1336" alt="image" src="https://github.com/user-attachments/assets/306d9ea3-96b9-403e-a018-012fc097c572" />
 
-<img width="2547" height="1184" alt="image" src="https://github.com/user-attachments/assets/ff1ffd6e-0578-4531-a1f3-6346581cdfa2" />
+<img width="2543" height="1333" alt="image" src="https://github.com/user-attachments/assets/ab7e08f5-20a3-43f3-9588-0824a2bdbec8" />
+
